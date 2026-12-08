@@ -1,169 +1,104 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="cs">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#000000">
-<!-- seo-head -->
-<link rel="stylesheet" href="./styles.css">
+<meta name="theme-color" content="#d9e0e4">
+<meta name="robots" content="noindex">
+<title>RC Garage</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="./styles.css?v=1">
 </head>
 <body>
 
-<div class="wrap">
-
-<header class="strip">
-  <div class="mark">Move Hub Pad</div>
-  <div class="pillrow">
-    <span class="pill" id="pillHub"><span>Hub offline</span></span>
-    <span class="pill" id="pillPad"><span>No controller</span></span>
-    <span class="pill" id="pillBat"><span>Battery -</span></span>
-  </div>
+<header>
+  <h1>RC Garage</h1>
+  <ul class="links" aria-label="Připojení">
+    <li id="linkCar">Auto</li>
+    <li id="linkPad">Ovladač</li>
+    <li id="linkBattery">Baterie</li>
+  </ul>
 </header>
 
-<nav class="switcher" role="tablist" aria-label="Sections">
-  <button type="button" role="tab" data-panel="drive" aria-selected="true">Drive</button>
-  <button type="button" role="tab" data-panel="controller" aria-selected="false">Pad</button>
-  <button type="button" role="tab" data-panel="ports" aria-selected="false">Ports</button>
-  <button type="button" role="tab" data-panel="config" aria-selected="false">Config</button>
-  <button type="button" role="tab" data-panel="log" aria-selected="false">Log</button>
-</nav>
-
-<main class="panels">
-
-  <section class="panel" id="panel-drive" data-panel="drive">
-    <section class="cluster">
-      <p class="state" id="stateLine">Not connected <small id="stateHint">Press the green hub button until it blinks, then connect.</small></p>
-
-      <div class="rowlabel"><span>Steering</span><b id="valSteer">0</b></div>
-      <div class="steer"><div class="fill" id="barSteer"></div><div class="tick"></div></div>
-
-      <div class="rowlabel"><span>Throttle</span><b id="valThrottle">0</b></div>
-      <div class="meter"><div class="fill" id="barThrottle"></div></div>
-
-      <div class="rowlabel"><span>Reverse</span><b id="valBrake">0</b></div>
-      <div class="meter brake"><div class="fill" id="barBrake"></div></div>
-    </section>
-
-    <div class="actions">
-      <button class="primary" id="btnConnect">Connect hub</button>
-      <button class="stop" id="btnStop">STOP</button>
-      <button class="ghost" id="btnLights">Lights off</button>
-      <button class="ghost" id="btnDisconnect" disabled>Disconnect</button>
+<main>
+  <section class="stage" aria-label="Jízda">
+    <!-- Auto shora. Přední kola ukazují přesně to, co se posílá do řízení. -->
+    <svg id="car" viewBox="0 0 320 330" role="img" aria-label="Auto shora, kola ukazují natočení řízení">
+      <g id="beams">
+        <path d="M112 66 L74 0 L136 0 Z"/>
+        <path d="M208 66 L184 0 L246 0 Z"/>
+      </g>
+      <path class="axle" d="M66 108 H254 M62 250 H258"/>
+      <g id="wheelL" class="wheel" style="transform-origin:66px 108px"><rect x="51" y="76" width="30" height="64" rx="7"/><path d="M66 82 V134"/></g>
+      <g id="wheelR" class="wheel" style="transform-origin:254px 108px"><rect x="239" y="76" width="30" height="64" rx="7"/><path d="M254 82 V134"/></g>
+      <g class="wheel"><rect x="43" y="214" width="38" height="72" rx="7"/><path d="M62 220 V280"/></g>
+      <g class="wheel"><rect x="239" y="214" width="38" height="72" rx="7"/><path d="M258 220 V280"/></g>
+      <path class="body" d="M104 64 Q160 44 216 64 L224 148 Q238 178 236 214 L230 296 Q160 308 90 296 L84 214 Q82 178 96 148 Z"/>
+      <path class="glass" d="M112 150 Q160 132 208 150 L200 176 Q160 164 120 176 Z"/>
+      <path class="glass" d="M122 238 Q160 246 198 238 L206 260 Q160 270 114 260 Z"/>
+      <path class="wing" d="M78 300 H242 V314 H78 Z"/>
+      <g id="brakeLights"><path d="M94 288 l26 4 v7 l-27 -4 Z"/><path d="M226 288 l-26 4 v7 l27 -4 Z"/></g>
+      <text id="power" x="160" y="216" text-anchor="middle">0</text>
+    </svg>
+    <div class="status" role="status">
+      <strong id="stateText">Auto není připojené</strong>
+      <span id="stateHint">Zmáčkni zelené tlačítko na autě, ať bliká. Pak klepni na Připojit auto.</span>
     </div>
-
-    <p class="note kbd">Keyboard also works for testing on a desktop: W / S drive, A / D steer, B brakes, L toggles the lights, Space stops.</p>
-    <p class="note">For LEGO® Technic sets 42176, 42214 and 42239. Step by step: <a href="./guide/" target="_blank" rel="noopener">How to use a controller with the LEGO Technic Move Hub</a>.</p>
-    <footer class="legal">
-      <p class="note">MIT licensed. Documentation and source code on <a href="https://github.com/msmiyels/move-hub-pad" target="_blank" rel="noopener">GitHub</a>.</p>
-      <p class="note">Experimental project, use at your own risk: no liability for damage to hardware, property or anything else. LEGO® is a trademark of the LEGO Group, which does not sponsor, authorise or endorse this project.</p>
-    </footer>
+    <div class="actions">
+      <button id="btnConnect" class="primary" type="button">Připojit auto</button>
+      <button id="btnLights" type="button" disabled>Rozsvítit</button>
+      <button id="btnCalibrate" type="button" disabled>Srovnat kola</button>
+    </div>
   </section>
 
-  <section class="panel" id="panel-controller" data-panel="controller" hidden>
-    <div class="group">
-      <h2>Controller</h2>
-      <p class="note" id="padInfo">Press any button on the controller once - browsers only report a gamepad after its first input.</p>
-      <div class="field"><label for="padPick">Controller in use<em>Some mice and keyboards announce themselves as gamepads too</em></label>
-        <select id="padPick"><option value="">Choose automatically</option></select></div>
-      <div class="field"><label for="setThrottleMode">Throttle and reverse on<em>Triggers are finer, the stick lets one thumb do everything</em></label>
-        <select id="setThrottleMode">
-          <option value="triggers">R2 and L2</option>
-          <option value="stick">Right stick, up and down</option>
-          <option value="both">Both at once</option>
-        </select></div>
-      <div class="field"><label for="setStickInvert">Push stick up to go forward</label><input type="checkbox" id="setStickInvert"></div>
-      <div class="field"><label for="setDeadzone">Deadzone<em>Ignore small stick movement around centre</em></label>
-        <input type="range" id="setDeadzone" min="0" max="30" step="1"><output id="outDeadzone"></output></div>
-      <div class="field"><label for="setExpo">Steering curve<em>Higher values make the centre less twitchy</em></label>
-        <input type="range" id="setExpo" min="0" max="80" step="5"><output id="outExpo"></output></div>
-    </div>
-    <div class="group">
-      <h2>Mapping</h2>
-      <p class="note">Default mapping: R2 accelerates, L2 reverses, left stick steers, Square brakes, Circle toggles the lights, Options stops. If an input does nothing, teach it here.</p>
-      <div class="field"><label for="learnThrottle">Throttle</label><output id="mapThrottle"></output><button id="learnThrottle">Teach</button></div>
-      <div class="field"><label for="learnBrake">Reverse</label><output id="mapBrake"></output><button id="learnBrake">Teach</button></div>
-      <div class="field"><label for="learnDrive">Drive stick</label><output id="mapDrive"></output><button id="learnDrive">Teach</button></div>
-      <div class="field"><label for="learnSteer">Steering</label><output id="mapSteer"></output><button id="learnSteer">Teach</button></div>
-      <div class="field"><label for="learnHandbrake">Brake button</label><output id="mapHandbrake"></output><button id="learnHandbrake">Teach</button></div>
-      <div class="field"><label for="learnLights">Lights button</label><output id="mapLights"></output><button id="learnLights">Teach</button></div>
-      <div class="field"><label for="learnStop">Stop button</label><output id="mapStop"></output><button id="learnStop">Teach</button></div>
-      <div class="btnrow">
-        <button id="resetMap">Reset mapping</button>
+  <section class="sheet" aria-labelledby="hSet">
+    <h2 id="hSet">Nastavení jízdy</h2>
+    <label class="slide" for="maxPower"><span>Nejvyšší výkon</span><output id="outMaxPower"></output>
+      <input type="range" id="maxPower" min="20" max="100" step="10"></label>
+    <label class="slide" for="steerLock"><span>Jak moc kola zatočí</span><output id="outSteerLock"></output>
+      <input type="range" id="steerLock" min="40" max="100" step="5"></label>
+    <label class="slide" for="expo"><span>Jemnost řízení u středu</span><output id="outExpo"></output>
+      <input type="range" id="expo" min="0" max="80" step="10"></label>
+    <div class="trim">
+      <span id="trimLabel">Doladění rovného směru<small>Když auto samo uhýbá, klepni na opačnou stranu.</small></span>
+      <div role="group" aria-labelledby="trimLabel">
+        <button id="trimLeft" type="button" aria-label="Doladit doleva">◀</button>
+        <output id="outTrim">0</output>
+        <button id="trimRight" type="button" aria-label="Doladit doprava">▶</button>
       </div>
     </div>
-    <div class="group">
-      <h2>Diagnostics</h2>
-      <div class="field"><label for="setShowRaw">Show raw controller values<em>Live axis and button readout, for checking what actually moves</em></label>
-        <input type="checkbox" id="setShowRaw"></div>
-      <pre id="rawInput" hidden></pre>
-    </div>
+    <label class="check"><span>Auto zatáčí obráceně</span><input type="checkbox" id="invertSteer"></label>
+    <label class="check"><span>Auto jede obráceně</span><input type="checkbox" id="invertDrive"></label>
   </section>
 
-  <section class="panel" id="panel-ports" data-panel="ports" hidden>
-    <p class="note">The hub reports its built-in motors on connect. On the Porsche and the Lamborghini these are ports 50 and 51 (wheels), 52 (steering) and 53 (headlights) - the two wheel motors are built facing each other, so one of them runs inverted.</p>
-    <div class="tablecard">
-      <table><thead><tr><th>Port</th><th>Device</th><th>Role</th><th>Invert</th><th></th></tr></thead>
-      <tbody id="portRows"><tr><td colspan="5" class="num">Nothing detected yet.</td></tr></tbody></table>
-    </div>
-    <div class="btnrow">
-      <button id="btnKnownLayout">Apply known 42176 / 42214 layout</button>
-      <button id="btnClearPorts">Clear assignments</button>
-    </div>
+  <section class="sheet" aria-labelledby="hPad">
+    <h2 id="hPad">Ovladač PS5</h2>
+    <dl>
+      <dt>R2 / L2</dt><dd>Plyn / zpátečka</dd>
+      <dt>Levá páčka</dt><dd>Zatáčení, po puštění se kola srovnají</dd>
+      <dt>Čtverec</dt><dd>Brzda</dd>
+      <dt>Kolečko</dt><dd>Světla</dd>
+      <dt>Options</dt><dd>Stop</dd>
+      <dt>Šipky ◀ ▶</dt><dd>Doladění rovného směru</dd>
+      <dt>Šipky ▲ ▼</dt><dd>Víc / míň výkonu</dd>
+    </dl>
+    <p>Na počítači jde i klávesnice: W a S jízda, A a D zatáčení, B brzda, L světla, mezerník stop.</p>
   </section>
 
-  <section class="panel" id="panel-config" data-panel="config" hidden>
-    <div class="group">
-      <h2>Driving</h2>
-      <div class="field"><label for="setMaxPower">Power limit<em>Start low. 100% is quick enough to hurt the gears on a hard stop.</em></label>
-        <input type="range" id="setMaxPower" min="20" max="100" step="5"><output id="outMaxPower"></output></div>
-      <div class="field"><label for="setTurnAssist">Turn assist<em>Slows the inner wheel while steering, so the car actually turns</em></label>
-        <input type="range" id="setTurnAssist" min="0" max="80" step="5"><output id="outTurnAssist"></output></div>
-      <div class="field"><label for="setSteerTorque">Steering force<em>Torque against the mechanical end stops</em></label>
-        <input type="range" id="setSteerTorque" min="20" max="100" step="5"><output id="outSteerTorque"></output></div>
-      <div class="field"><label for="setSteerHold">Ease off when held<em>Halves the force 0.4 s after the steering stops moving</em></label>
-        <input type="checkbox" id="setSteerHold"></div>
-    </div>
-    <div class="group">
-      <h2>Direction</h2>
-      <div class="field"><label for="setInvertDrive">Reverse drive direction</label><input type="checkbox" id="setInvertDrive"></div>
-      <div class="field"><label for="setInvertSteer">Reverse steering direction</label><input type="checkbox" id="setInvertSteer"></div>
-      <div class="field"><label for="setSwapSides">Swap left and right wheel<em>Use if the car turns the wrong way into corners</em></label>
-        <input type="checkbox" id="setSwapSides"></div>
-    </div>
-    <div class="group">
-      <h2>Hub</h2>
-      <div class="field"><label for="setLightBrightness">Light brightness</label>
-        <input type="range" id="setLightBrightness" min="10" max="100" step="5"><output id="outLightBrightness"></output></div>
-      <div class="field"><label for="setHubColour">Hub button colour</label>
-        <select id="setHubColour">
-          <option value="-1">Leave alone</option><option value="0">Off</option><option value="1">Pink</option>
-          <option value="3">Blue</option><option value="6">Green</option><option value="7">Yellow</option>
-          <option value="8">Orange</option><option value="9">Red</option><option value="10">White</option>
-        </select></div>
-      <div class="field"><label for="setWithResponse">Wait for write acknowledgement<em>Turn off if commands are accepted but nothing moves</em></label>
-        <input type="checkbox" id="setWithResponse"></div>
-      <div class="field"><label for="setAutoReconnect">Reconnect automatically</label><input type="checkbox" id="setAutoReconnect"></div>
-    </div>
+  <section class="sheet">
+    <details>
+      <summary>Záznam pro hledání chyb</summary>
+      <label class="check"><span>Zapisovat každý příkaz</span><input type="checkbox" id="hexLog"></label>
+      <label class="check"><span>Čekat na potvrzení příkazů<small>Vypni jen když je auto připojené, ale nereaguje.</small></span><input type="checkbox" id="withResponse"></label>
+      <button id="btnCopy" type="button">Zkopírovat záznam</button>
+      <pre id="log" tabindex="0" aria-label="Záznam"></pre>
+    </details>
+    <p class="legal">Neoficiální hobby aplikace pro LEGO® Technic 42176, použití na vlastní riziko. LEGO® je ochranná známka LEGO Group, která tento projekt nepodporuje ani neschvaluje. Vychází z projektů <a href="https://github.com/msmiyels/move-hub-pad">Move Hub Pad</a> a <a href="https://github.com/maxswinkels/42176-controller">42176 Controller</a> (<a href="./LICENSE">licence MIT</a>).</p>
   </section>
-
-  <section class="panel" id="panel-log" data-panel="log" hidden>
-    <div class="btnrow">
-      <button id="btnHubInfo">Hub info</button>
-      <button id="btnCopyLog">Copy log</button>
-      <button id="btnClearLog">Clear log</button>
-    </div>
-    <div id="log"></div>
-    <p class="note" id="txStats">Sent 0 · failed 0</p>
-    <div class="group">
-      <h2>Logging</h2>
-      <div class="field"><label for="setHexLog">Log every packet as hex</label><input type="checkbox" id="setHexLog"></div>
-    </div>
-  </section>
-
 </main>
 
+<button id="btnStop" type="button">Stop</button>
 
-</div>
-<script type="module" src="./app.js"></script>
+<script type="module" src="./app.js?v=1"></script>
 </body>
 </html>

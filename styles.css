@@ -1,222 +1,93 @@
-@import "./tokens.css";
-
-*,*::before,*::after{box-sizing:inherit}
-
-html,body{height:100%}
+/* Podlaha garáže, modrá karoserie, žlutá jako obrubník, červená jen pro stop. */
+:root{
+  --floor:#d9e0e4; --sheet:#eef2f4; --ink:#13222e; --muted:#4b5d69; --line:#b3c0c8;
+  --blue:#1746b8; --kerb:#ffc61a; --red:#c9211a;
+  --din:"DIN Alternate","Bahnschrift",system-ui,sans-serif;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
 body{
-  margin:0;
-  background:var(--black);
-  color:var(--white);
-  font-family:"Archivo",Roboto,"Helvetica Neue",Arial,sans-serif;
-  font-size:15px;
-  line-height:1.5;
-  -webkit-text-size-adjust:100%;
-  -webkit-user-select:none;
-  user-select:none;
-  overscroll-behavior:none;
-  overflow:hidden;
+  margin:0; background:var(--floor); color:var(--ink);
+  font:16px/1.45 system-ui,-apple-system,sans-serif;
+  padding:env(safe-area-inset-top) max(16px,env(safe-area-inset-right)) calc(104px + env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));
+  touch-action:manipulation;
 }
+header,main{max-width:960px; margin-inline:auto}
+header{display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:4px 16px; padding:12px 0}
+h1{font:700 22px/1 var(--din); margin:0}
+.links{display:flex; gap:14px; list-style:none; margin:0; padding:0; font-size:14px; color:var(--muted)}
+.links li::before{content:""; display:inline-block; width:9px; height:9px; margin-right:6px; border-radius:50%; border:2px solid var(--muted)}
+.links li.on{color:var(--ink)}
+.links li.on::before{background:#128a4a; border-color:#128a4a}
+.links li.low{color:var(--red); font-weight:600}
+.links li.low::before{background:var(--red); border-color:var(--red)}
 
-::selection{background:var(--gold);color:var(--black)}
-::-webkit-scrollbar{width:10px;height:10px}
-::-webkit-scrollbar-track{background:transparent}
-::-webkit-scrollbar-thumb{background:var(--graphite);border:3px solid transparent;background-clip:padding-box}
-*{scrollbar-color:var(--graphite) transparent;scrollbar-width:thin}
+.stage{text-align:center}
+#car{display:block; width:min(100%,300px); height:auto; margin:0 auto 8px}
+.axle{stroke:var(--ink); stroke-width:8; fill:none}
+.wheel rect{fill:var(--ink)}
+.wheel path{stroke:var(--floor); stroke-width:3; stroke-dasharray:5 6}
+.body{fill:var(--blue)}
+.glass{fill:#0d2a70}
+.wing{fill:var(--kerb)}
+#beams{fill:var(--kerb); opacity:0}
+#brakeLights{fill:#7c1714}
+.lit #beams{opacity:.75}
+.lit #brakeLights{fill:#e0483f}
+.braking #brakeLights{fill:#ff2b1f}
+#power{font:700 46px/1 var(--din); fill:#fff}
 
-a{color:var(--white);text-decoration:underline;text-underline-offset:3px}
-a:hover{color:var(--link)}
-:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
+.status{min-height:76px}
+.status strong{display:block; font:700 26px/1.15 var(--din)}
+.status span{display:block; color:var(--muted); max-width:44ch; margin:4px auto 0}
+.status.bad strong{color:var(--red)}
 
-/* app shell: one viewport, no page scroll */
-.wrap{
-  max-width:820px;margin:0 auto;width:100%;
-  display:flex;flex-direction:column;
-  height:100vh;height:100dvh;
-  padding:0 16px;
-  padding-top:max(16px, env(safe-area-inset-top,16px));
-}
-
-/* header */
-.strip{flex:none;display:flex;flex-direction:column;gap:12px;margin-bottom:16px}
-.mark{font-weight:400;font-size:18px;letter-spacing:.06em;text-transform:uppercase;color:var(--white)}
-
-.pillrow{display:flex;gap:6px}
-.pill{
-  flex:1 1 0;min-width:0;display:inline-flex;align-items:center;justify-content:center;
-  border:1px solid var(--ghost-line);padding:6px 6px;
-  font-size:11px;font-weight:500;letter-spacing:.08em;text-transform:uppercase;color:var(--steel);
-}
-.pill span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.pill.warn{color:var(--steel);border-color:var(--ghost-line)}
-.pill.on{color:var(--black);background:var(--cyan);border-color:var(--cyan)}
-.pill.low{color:var(--black);background:var(--amber);border-color:var(--amber)}
-.pill.crit{color:var(--white);background:var(--stop);border-color:var(--stop)}
-
-/* panels */
-.panels{flex:1;min-height:0;position:relative}
-.panel{height:100%;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:4px 0 max(16px, env(safe-area-inset-bottom,16px))}
-.panel > :first-child{margin-top:0}
-.panel[hidden]{display:none}
-
-/* tabs */
-/* one strip under the header at every width; selection is a 2px white
-   rule on the bottom edge - no fill, no radius. */
-.switcher{
-  flex:none;display:flex;
-  margin:0 0 20px;
-  border-bottom:1px solid var(--charcoal);
-}
-.switcher button{
-  flex:1 1 0;min-width:0;min-height:44px;
-  font:inherit;font-size:12px;font-weight:500;letter-spacing:.08em;text-transform:uppercase;color:var(--ash);
-  background:transparent;border:none;border-radius:0;
-  padding:10px 8px;cursor:pointer;touch-action:manipulation;
-  box-shadow:inset 0 -2px 0 transparent;
-  transition:color .12s var(--ease),box-shadow .12s var(--ease);
-  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
-}
-@media (hover:hover){ .switcher button:not([aria-selected="true"]):hover{color:var(--white);background:transparent;border-color:transparent} }
-.switcher button[aria-selected="true"]{color:var(--white);box-shadow:inset 0 -2px 0 var(--white)}
-.switcher button:active{opacity:1}
-
-/* drive */
-.cluster{margin:0 0 24px}
-.state{font-size:22px;font-weight:400;line-height:1.15;letter-spacing:.02em;text-transform:uppercase;margin:0 0 18px;display:flex;flex-direction:column;gap:6px;color:var(--white)}
-.state small{font-size:13px;font-weight:400;letter-spacing:0;text-transform:none;line-height:1.5;color:var(--ash)}
-.state.lock{color:var(--gold-text)}
-.state.live{color:var(--cyan)}
-.state.err{color:var(--stop)}
-
-.rowlabel{display:flex;justify-content:space-between;align-items:baseline;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--ash);margin-bottom:6px}
-.rowlabel b{color:var(--white);font-weight:400;font-size:14px;letter-spacing:0;font-variant-numeric:tabular-nums}
-.steer,.meter{position:relative;height:8px;background:var(--iron);overflow:hidden;margin-bottom:14px}
-.steer .fill{position:absolute;top:0;bottom:0;left:50%;width:50%;transform-origin:0 50%;transform:scaleX(0);background:var(--white)}
-.steer .tick{position:absolute;top:0;bottom:0;left:50%;width:2px;margin-left:-1px;background:var(--graphite)}
-.meter .fill{position:absolute;top:0;bottom:0;left:0;width:100%;transform-origin:0 50%;transform:scaleX(0);background:var(--cyan)}
-.meter.brake{margin-bottom:0}
-.meter.brake .fill{background:var(--stop)}
-
-/* buttons */
-.actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px}
 button{
-  font:inherit;font-size:14px;line-height:1.3;font-weight:400;letter-spacing:.14em;text-transform:uppercase;color:var(--white);
-  background:transparent;border:1px solid var(--ghost-line);border-radius:0;
-  padding:12px 16px;min-height:48px;
-  cursor:pointer;touch-action:manipulation;
-  transition:background .12s var(--ease),border-color .12s var(--ease),color .12s var(--ease),opacity .12s var(--ease);
+  font:700 18px/1.1 var(--din); color:var(--ink); background:var(--sheet);
+  border:2px solid var(--ink); border-radius:10px; min-height:52px; padding:0 16px; cursor:pointer;
 }
-@media (hover:hover){
-  button:not([disabled]):hover{background:var(--teal);border-color:var(--teal);color:var(--black)}
-  button.primary:not([disabled]):hover{background:var(--gold-dark);border-color:var(--gold-dark);color:var(--black)}
-  button.stop:not([disabled]):hover{background:var(--stop-dark);border-color:var(--stop-dark);color:var(--white)}
-}
-button:active{opacity:.7}
-button[disabled]{opacity:.35;cursor:default}
-button.primary{background:var(--gold);border-color:var(--gold);color:var(--black)}
-/* connected: the live colour, full opacity */
-button.primary[disabled]{background:var(--cyan);border-color:var(--cyan);color:var(--black);opacity:1}
-button.stop{background:var(--stop);border-color:var(--stop);color:var(--white);font-weight:700;letter-spacing:.2em}
-
-@media (min-width:560px){ .actions{grid-template-columns:repeat(4,1fr)} }
-
-/* settings: rows on black, charcoal rules */
-/* A group opens with an eyebrow heading on a shadow rule and closes without
-   one, so two rules never sit next to each other. */
-.group{margin:24px 0 28px}
-.group h2{font-size:11px;font-weight:500;letter-spacing:.08em;text-transform:uppercase;color:var(--ash);margin:0;padding:0 0 8px;border-bottom:1px solid var(--shadow)}
-.group .note{margin:10px 0 0}
-.group .btnrow{margin:12px 0 0}
-.field{display:flex;align-items:center;gap:14px;padding:12px 0;min-height:52px;border-bottom:1px solid var(--charcoal)}
-.group .field:not(:has(~ .field)){border-bottom:none}
-.field label{flex:1;font-size:15px;color:var(--white)}
-.field label em{display:block;font-style:normal;font-size:13px;color:var(--ash);line-height:1.45;margin-top:2px}
-.field output{min-width:40px;text-align:right;font-variant-numeric:tabular-nums;color:var(--ash);font-size:13px}
-.field button{padding:6px 14px;min-height:34px;font-size:12px;letter-spacing:.12em}
-
-/* range: a flat iron track and a square white thumb - no shadow, no outline */
-input[type=range]{
-  flex:0 0 150px;margin:0;height:24px;
-  appearance:none;-webkit-appearance:none;background:transparent;cursor:pointer;
-}
-input[type=range]::-webkit-slider-runnable-track{height:4px;background:var(--charcoal);border:none}
-input[type=range]::-webkit-slider-thumb{
-  appearance:none;-webkit-appearance:none;
-  width:14px;height:14px;margin-top:-5px;border-radius:0;border:none;
-  background:var(--white);box-shadow:none;
-}
-input[type=range]::-moz-range-track{height:4px;background:var(--charcoal);border:none}
-input[type=range]::-moz-range-progress{height:4px;background:var(--cyan)}
-input[type=range]::-moz-range-thumb{width:14px;height:14px;border-radius:0;border:none;background:var(--white);box-shadow:none}
-input[type=range]:focus-visible{outline:none}
-input[type=range]:focus-visible::-webkit-slider-thumb{outline:2px solid var(--cyan);outline-offset:2px}
-input[type=range]:focus-visible::-moz-range-thumb{outline:2px solid var(--cyan);outline-offset:2px}
-
-/* checkbox → switch: the one rounded element in the system */
-input[type=checkbox]{
-  appearance:none;-webkit-appearance:none;
-  width:42px;height:24px;border-radius:20px;margin:0;flex:none;
-  background:transparent;border:1px solid #dddddd;position:relative;cursor:pointer;
-  transition:background .15s var(--ease),border-color .15s var(--ease);
-}
-input[type=checkbox]::after{
-  content:"";position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;
-  background:var(--white);transition:transform .15s var(--ease),background .15s var(--ease);
-}
-input[type=checkbox]:checked{background:var(--white);border-color:var(--white)}
-input[type=checkbox]:checked::after{transform:translateX(18px);background:var(--black)}
-
-select{
-  font:inherit;font-size:14px;line-height:1.3;
-  appearance:none;-webkit-appearance:none;
-  background:var(--black) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23ffffff' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") no-repeat right 10px center / 14px;
-  color:var(--white);border:1px solid var(--ash);border-radius:0;
-  padding:8px 32px 8px 12px;max-width:100%;
-}
-select:focus{border-color:var(--white);outline:none}
-
-.btnrow{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}
-.btnrow button{padding:8px 16px;min-height:40px;font-size:12px;letter-spacing:.12em}
-.note{font-size:13px;color:var(--ash);margin:12px 0 0;line-height:1.55}
-@media (hover:none){ .note.kbd{display:none} }
-/* license and disclaimer, set apart like on the guide page */
-.legal{margin-top:20px;padding-top:4px;border-top:1px solid var(--charcoal)}
-
-/* ports table */
-.tablecard{margin-top:14px}
-table{width:100%;border-collapse:collapse;font-size:14px}
-th,td{text-align:left;padding:10px 6px;border-bottom:1px solid var(--charcoal);vertical-align:middle}
-th{color:var(--ash);font-weight:500;font-size:11px;letter-spacing:.08em;text-transform:uppercase}
-td:first-child,th:first-child{padding-left:0}
-td:last-child,th:last-child{padding-right:0;text-align:right}
-td.num{font-variant-numeric:tabular-nums;color:var(--ash)}
-td[colspan]{text-align:left;padding:14px 0;color:var(--ash)}
-td select{padding:5px 28px 5px 10px;font-size:13px}
-td button{padding:4px 12px;min-height:30px;font-size:11px}
-
-/* narrow screens: sliders and dropdowns drop below their label instead of
-   squeezing the hint text. Switch rows stay label-left, switch-right. */
-@media (max-width:599px){
-  .field:has(input[type=range]),
-  .field:has(select){flex-wrap:wrap;row-gap:10px}
-  .field:has(input[type=range]) label,
-  .field:has(select) label{flex:1 1 100%}
-  input[type=range]{flex:1 1 auto}
-  select{flex:1 1 auto}
+button:active{transform:translateY(1px)}
+button:disabled{color:var(--muted); border-color:var(--line); cursor:default}
+button.primary:not(:disabled){background:var(--kerb)}
+:focus-visible{outline:3px solid var(--blue); outline-offset:3px}
+.actions{display:grid; grid-template-columns:1fr 1fr; gap:10px; max-width:440px; margin:12px auto 24px}
+.actions .primary{grid-column:1/-1; min-height:60px; font-size:21px}
+#btnStop{
+  position:fixed; inset:auto 0 0 0; width:100%; border:0; border-radius:0; background:var(--red); color:#fff;
+  font-size:28px; min-height:calc(76px + env(safe-area-inset-bottom)); padding-bottom:env(safe-area-inset-bottom); z-index:2;
 }
 
-/* log, raw readout */
-#log,#rawInput{
-  background:var(--iron);padding:12px 14px;
-  font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12px;line-height:1.6;
-  white-space:pre-wrap;color:var(--smoke);-webkit-user-select:text;user-select:text;caret-color:var(--gold);
-}
-#log{min-height:260px}
-#log:empty::before{content:"No packets yet - connect the hub to see traffic here.";color:var(--ash)}
-#log .t{color:var(--ash)}
-#log .bad{color:var(--stop)}
-#log .good{color:var(--cyan)}
-#rawInput{margin:12px 0 0}
-#rawInput[hidden]{display:none}
+.sheet{padding:18px 0; border-top:2px solid var(--line)}
+h2{font:700 20px/1.2 var(--din); margin:0 0 8px}
+.slide{display:grid; grid-template-columns:1fr auto; padding:8px 0}
+.slide input{grid-column:1/-1; width:100%; height:36px; margin:0; accent-color:var(--blue)}
+output{font:700 18px/1.4 var(--din)}
+.trim,.check{display:flex; align-items:center; justify-content:space-between; gap:16px; min-height:52px; padding:6px 0}
+.trim div{display:flex; align-items:center; gap:8px}
+.trim output{min-width:34px; text-align:center}
+small{display:block; font-size:14px; color:var(--muted)}
+.check input{width:26px; height:26px; flex:none; accent-color:var(--blue)}
+dl{display:grid; grid-template-columns:max-content 1fr; gap:6px 18px; margin:0}
+dt{font:700 17px/1.4 var(--din)}
+dd{margin:0}
+summary{font:700 18px/1.2 var(--din); min-height:44px; display:list-item; padding:10px 0; cursor:pointer}
+#log{height:240px; overflow:auto; margin:10px 0 0; padding:10px; background:var(--sheet); border:1px solid var(--line); font-size:12px; white-space:pre-wrap}
+.legal{font-size:13px; color:var(--muted)}
+a{color:var(--blue)}
 
-@media (prefers-reduced-motion:no-preference){ .meter .fill,.steer .fill{transition:transform .06s linear} }
-@media (prefers-reduced-motion:reduce){ *{transition:none !important} }
+@media (min-width:820px){
+  main{display:grid; grid-template-columns:1fr 1fr; column-gap:56px}
+  .stage{grid-row:1/4; position:sticky; top:12px; align-self:start}
+  #car{width:auto; height:clamp(150px,calc(100vh - 370px),310px)}
+  .sheet:nth-of-type(2){border-top:0; padding-top:0}
+}
+/* Telefon na šířku: auto vedle tlačítek, ať je všechno vidět bez posouvání. */
+@media (orientation:landscape) and (max-height:500px) and (max-width:950px){
+  main{display:block}
+  .stage{position:static; display:grid; grid-template-columns:auto 1fr; column-gap:24px; align-items:center; text-align:left}
+  #car{grid-row:1/3; width:auto; height:min(230px,58vh)}
+  .status span{margin-left:0}
+  .actions{margin:8px 0 16px}
+  #btnStop{min-height:calc(56px + env(safe-area-inset-bottom))}
+}
